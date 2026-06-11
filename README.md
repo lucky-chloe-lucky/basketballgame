@@ -23,14 +23,26 @@ npm run build    # 프로덕션 빌드 → dist/
 npm run preview  # 빌드 결과 미리보기
 ```
 
-## 배포 (GitHub Pages)
+## GitHub Pages 배포
 
-`vite.config.js`의 `base: './'` 설정으로 어떤 경로에서도 동작합니다.
+이 저장소에는 `mytodolist`와 같은 **GitHub Actions 자동 배포 워크플로**가 이미 들어 있습니다.
 
-```bash
-npm run build
-# dist/ 폴더 내용을 gh-pages 브랜치 또는 정적 호스팅에 업로드
+1. 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정
+2. `main` 브랜치에 push
+3. 자동 빌드·배포 후 아래 주소로 접속
+
+```text
+https://lucky-chloe-lucky.github.io/basketballgame/
 ```
+
+`vite.config.js`의 `base: './'` 설정 덕분에 GitHub Pages 하위 경로에서도 그대로 동작합니다.
+
+## 폰에 설치
+
+배포된 URL을 휴대폰 브라우저에서 열고:
+
+- **iOS Safari**: 공유 → "홈 화면에 추가"
+- **Android Chrome**: 메뉴 → "앱 설치" / "홈 화면에 추가"
 
 ## 기술 스택
 

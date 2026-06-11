@@ -49,6 +49,7 @@ export class Game {
     this.popups = [] // 점수/문구 팝업
     this.running = false
     this.dino = null
+    this.challenge = { sweepSpeed: 46, rimHeightBoost: 0 }
     this.phase = 'idle' // idle | aim | fly | resolve | done
 
     this.boundLoop = this.loop.bind(this)
@@ -88,12 +89,17 @@ export class Game {
     this.maxAngle = deg(78)
   }
 
-  // 한 선수의 턴 시작. shots = Infinity 면 무한 연습.
-  setPlayer(dino, shots) {
+  // 한 선수의 턴 시작. challenge 로 난이도를 조절한다.
+  setPlayer(dino, shots, challenge = {}) {
     this.dino = dino
     this.shotsTotal = shots
     this.shotIndex = 0
     this.made = 0
+    this.challenge = {
+      sweepSpeed: 46,
+      rimHeightBoost: 0,
+      ...challenge,
+    }
     this.running = true
     this.startAim()
   }
@@ -102,7 +108,8 @@ export class Game {
     this.phase = 'aim'
     // 골대 위치를 매 슛마다 살짝 랜덤 (난이도/재미)
     const { H } = this
-    const hy = this.floorY - H * (0.34 + this.rand() * 0.14)
+    const heightBoost = this.challenge.rimHeightBoost || 0
+    const hy = this.floorY - H * (0.34 + heightBoost + this.rand() * 0.14)
     this.rimY = hy
     this.hoopCenterX = this.backboardX - this.rimR
     // '정답' 각도: 공이 골대로 하강하며 떨어지도록(상승 중 통과 X) 계산.
@@ -118,7 +125,7 @@ export class Game {
     // 조준 스윕
     this.angle = this.minAngle
     this.sweepDir = 1
-    this.sweepSpeed = deg(46) // 도/초
+    this.sweepSpeed = deg(this.challenge.sweepSpeed || 46) // 도/초
     this.ball = null
     this.resolveTimer = 0
     if (this.cb.onAimReady) this.cb.onAimReady()
@@ -142,7 +149,9 @@ export class Game {
 
   tap() {
     this.sfx.ensure()
-    if (this.phase === 'aim') this.launch()
+    if (this.phase !== 'aim') return false
+    this.launch()
+    return true
   }
 
   launch() {
@@ -160,6 +169,26 @@ export class Game {
       age: 0,
     }
     this.sfx.shoot()
+  }
+
+  expireAim() {
+    if (this.phase !== 'aim') return false
+    this.phase = 'resolve'
+    this.resolveTimer = 0.9
+    this.ball = null
+    this.sfx.miss()
+    this.popups.push({ x: this.ox + 40, y: this.oy - 20, t: 0.95, text: '시간 종료!', color: '#c8463e' })
+    this.shotIndex++
+    if (this.cb.onShotResult) {
+      this.cb.onShotResult({
+        made: false,
+        shotIndex: this.shotIndex,
+        shotsTotal: this.shotsTotal,
+        totalMade: this.made,
+        timedOut: true,
+      })
+    }
+    return true
   }
 
   loop(now) {
